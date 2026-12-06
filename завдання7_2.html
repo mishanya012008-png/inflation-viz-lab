@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color & Data Studio — Завдання 7.2 (Google Charts)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    :root {
+      --bg: #070a12;
+      --panel: #0e1422;
+      --panel-2: #141c2f;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fc;
+      --muted: #8b98b2;
+      --accent: #ff6b4a;
+      --accent-2: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 20px 64px;
+      background:
+        radial-gradient(circle at 8% 4%, rgba(255, 107, 74, 0.14), transparent 34%),
+        radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.13), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(24px, 3.2vw, 38px);
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .lead {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 720px;
+      line-height: 1.5;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .nav-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(255, 107, 74, 0.2), rgba(56, 189, 248, 0.16));
+      color: #ffffff;
+      border-color: rgba(255, 107, 74, 0.65);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .brief-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 920px) {
+      .brief-card { grid-template-columns: 1fr; }
+    }
+
+    .brief-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      margin: 0 0 8px;
+    }
+
+    .brief-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+
+    .palette-strip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .palette-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .swatches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+      gap: 8px;
+    }
+
+    .swatch-item {
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0b0f19;
+    }
+
+    .swatch-fill {
+      height: 34px;
+      width: 100%;
+    }
+
+    .swatch-code {
+      padding: 4px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    .sub-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .pill.active {
+      background: #f8fafc;
+      color: #090d16;
+      font-weight: 600;
+      border-color: #f8fafc;
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 18px 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+    }
+
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+
+    @media (max-width: 980px) {
+      .col-7, .col-5, .col-6 { grid-column: span 12; }
+    }
+
+    .card-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .card-h {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      margin: 0 0 4px;
+    }
+
+    .card-p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 10px;
+      line-height: 1.45;
+    }
+
+    .chart-md { width: 100%; height: 370px; }
+    .chart-sm { width: 100%; height: 300px; }
+    .chart-lg { width: 100%; height: 420px; }
+
+    /* Лабораторія Альберса */
+    .albers-lab {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .albers-tile {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .albers-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .ground {
+      border-radius: 12px;
+      padding: 24px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.25s ease;
+    }
+
+    .figure-bar {
+      width: 78%;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .ground-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      opacity: 0.85;
+    }
+
+    .bg-switcher {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .trans-canvas {
+      position: relative;
+      height: 150px;
+      border-radius: 12px;
+      background: #101726;
+      overflow: hidden;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+    }
+
+    .layer-1 {
+      position: absolute;
+      left: 22px;
+      top: 22px;
+      width: 56%;
+      height: 82px;
+      background: #0ea5e9;
+      border-radius: 10px;
+    }
+
+    .layer-2 {
+      position: absolute;
+      right: 22px;
+      bottom: 20px;
+      width: 56%;
+      height: 82px;
+      background: #f97316;
+      border-radius: 10px;
+    }
+
+    .layer-mix {
+      position: absolute;
+      left: 34%;
+      top: 48px;
+      width: 32%;
+      height: 56px;
+      background: #9b7b84;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Завдання 7.2 • Color Theory &amp; Visual Journalism • Google Charts</div>
+        <h1>Кольорова архітектура візуалізації інфляції</h1>
+        <p class="lead">
+          Повноцінна візуальна система: власна HCL-стилізація, 5 гармоній колірного кола, 4 контрасти за Й. Іттеном та інтерактивні експерименти взаємодії кольорів за Й. Альберсом.
+        </p>
+      </div>
+    </div>
+
+    <!-- Головна навігація за 4 пунктами завдання 7.2 -->
+    <div class="nav" id="mainNav">
+      <button class="nav-btn active" onclick="selectSection('s1', this)">1. Власна кольорова стилізація</button>
+      <button class="nav-btn" onclick="selectSection('s2', this)">2. Гармонії колірного кола (а – є)</button>
+      <button class="nav-btn" onclick="selectSection('s3', this)">3. Чотири контрасти Іттена (4 з 7)</button>
+      <button class="nav-btn" onclick="selectSection('s4', this)">4. Принципи взаємодії кольорів (Альберс)</button>
+    </div>
+
+    <!-- Опис активного розділу + свотчі з HEX-кодами -->
+    <div class="brief-card">
+      <div>
+        <h2 class="brief-title" id="secTitle"></h2>
+        <p class="brief-text" id="secDesc"></p>
+      </div>
+      <div class="palette-strip">
+        <div class="palette-meta">
+          <span id="palSystem">HCL / Perceptual Scale</span>
+          <span id="palCount">HEX Swatches</span>
+        </div>
+        <div class="swatches-grid" id="swatchGrid"></div>
+      </div>
+    </div>
+
+    <!-- Підвкладки для пункту 2 (а, б, в, г/є, д) -->
+    <div class="sub-pills" id="wheelPills" style="display:none;">
+      <button class="pill active" onclick="selectWheel('primary', this)">а) Первинні кольори</button>
+      <button class="pill" onclick="selectWheel('secondary', this)">б) Вторинні кольори</button>
+      <button class="pill" onclick="selectWheel('tertiary', this)">в) Третинні кольори</button>
+      <button class="pill" onclick="selectWheel('complementary', this)">г / є) Доповнюючі та комплементарні</button>
+      <button class="pill" onclick="selectWheel('analogous', this)">д) Аналогічні кольори</button>
+    </div>
+
+    <!-- Інтерактивний блок Альберса (показується лише в розділі 4) -->
+    <div id="albersSection" style="display:none;">
+      <div class="albers-lab">
+        <div class="albers-tile">
+          <div class="card-kicker">Принцип Альберса №1</div>
+          <h3 class="card-h">Відносність світлоти та тону</h3>
+          <p class="card-p">Обидва центральні індикатори мають <b>ідентичний колір #8B7AA8</b>, але сприймаються як два різні відтінки через контраст оточення.</p>
+          <div class="albers-stage">
+            <div class="ground" id="gLeft" style="background:#070b14;">
+              <div class="figure-bar" style="background:#8b7aa8;">+12.4%</div>
+              <span class="ground-tag" style="color:#94a3b8;">Фон #070B14</span>
+            </div>
+            <div class="ground" id="gRight" style="background:#f1f5f9;">
+              <div class="figure-bar" style="background:#8b7aa8;">+12.4%</div>
+              <span class="ground-tag" style="color:#334155;">Фон #F1F5F9</span>
+            </div>
+          </div>
+          <div class="bg-switcher">
+            <button class="mini-btn" onclick="setAlbersGrounds('#070b14','#f1f5f9')">Темний / Світлий</button>
+            <button class="mini-btn" onclick="setAlbersGrounds('#1d4ed8','#ea580c')">Синій / Помаранчевий</button>
+            <button class="mini-btn" onclick="setAlbersGrounds('#065f46','#be123c')">Смарагд / Кармін</button>
+          </div>
+        </div>
+
+        <div class="albers-tile">
+          <div class="card-kicker">Принцип Альберса №2</div>
+          <h3 class="card-h">Оптична прозорість і змішування на межі</h3>
+          <p class="card-p">Підбір проміжного кольору <b>#9B7B84</b> на перетині синього (#0EA5E9) та помаранчевого (#F97316) створює ілюзію напівпрозорого шару на діаграмі.</p>
+          <div class="trans-canvas">
+            <div class="layer-1"></div>
+            <div class="layer-2"></div>
+            <div class="layer-mix">Проміжний тон</div>
+          </div>
+          <p class="card-p" style="margin:0;">У візуалізації даних це дозволяє читати перекриття серій без втрати контексту.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Сітка графіків Google Charts (динамічно перебудовується під кожен розділ) -->
+    <div class="grid-12" id="chartsGrid"></div>
+  </div>
+
+  <script type="text/javascript">
+    google.charts.load('current', { packages: ['corechart'] });
+    google.charts.setOnLoadCallback(() => renderSection('s1'));
+
+    const dataset = [
+      { name: 'Житло, вода, світло, газ', rate: 18.7, share: 16.2, impact: 3.03, prev: 14.1 },
+      { name: 'Продукти та напої', rate: 12.4, share: 41.5, impact: 5.15, prev: 10.8 },
+      { name: 'Охорона здоров’я', rate: 11.2, share: 7.4, impact: 0.83, prev: 9.6 },
+      { name: 'Транспорт і паливо', rate: 10.5, share: 9.8, impact: 1.03, prev: 11.4 },
+      { name: 'Послуги, освіта, відпочинок', rate: 9.4, share: 8.5, impact: 0.80, prev: 8.2 },
+      { name: 'Зв’язок та цифрові сервіси', rate: 7.5, share: 4.7, impact: 0.35, prev: 6.1 },
+      { name: 'Побутова техніка та дім', rate: 6.8, share: 6.3, impact: 0.43, prev: 7.2 },
+      { name: 'Одяг і взуття', rate: 3.2, share: 5.6, impact: 0.18, prev: 4.0 }
+    ];
+
+    const wheelConfigs = {
+      primary: {
+        title: '2а. Первинні кольори (Червоний, Жовтий, Синій)',
+        desc: 'Базова тріада субтрактивного/художнього кола без змішування. Червоний кодує піковий інфляційний тиск, жовтий — середню волатильність, синій — низьку динаміку.',
+        system: 'Primary Triad (RYB)',
+        colors: ['#e11d48', '#facc15', '#2563eb', '#dc2626', '#eab308', '#1d4ed8', '#f43f5e', '#3b82f6']
+      },
+      secondary: {
+        title: '2б. Вторинні кольори (Помаранчевий, Зелений, Фіолетовий)',
+        desc: 'Утворені парним змішуванням первинних кольорів. Дають більш збалансовану візуальну щільність для порівняння категорій споживчого кошика.',
+        system: 'Secondary Triad (OGV)',
+        colors: ['#f97316', '#22c55e', '#9333ea', '#fb923c', '#16a34a', '#a855f7', '#ea580c', '#4ade80']
+      },
+      tertiary: {
+        title: '2в. Третинні кольори (Проміжні відтінки кола)',
+        desc: 'Поєднання первинних і сусідніх вторинних кольорів (червоно-помаранчевий, жовто-зелений, синьо-зелений, синьо-фіолетовий) забезпечує високу розрізнюваність 8 груп.',
+        system: 'Tertiary 8-Step Scale',
+        colors: ['#ff4d2e', '#ff9e00', '#aacc00', '#00b4d8', '#3a86ff', '#7209b7', '#2ec4b6', '#ff758f']
+      },
+      complementary: {
+        title: '2г та 2є. Доповнюючі (комплементарні) кольори',
+        desc: 'Пряме зіставлення протилежних полюсів колірного кола (теплий коралово-помаранчевий #FF6B35 проти холодного ціан-синього #0EA5E9) для миттєвого розділення високих і помірних темпів.',
+        system: 'Complementary Polarity',
+        colors: ['#ff6b35', '#ff8c42', '#ffa630', '#38bdf8', '#0ea5e9', '#0284c7', '#7dd3fc', '#bae6fd']
+      },
+      analogous: {
+        title: '2д. Аналогічні кольори (Сусідній сектор кола)',
+        desc: 'Плавний перехід по сусідніх секторах (від насиченого карміново-червоного через помаранчевий до теплого бурштинового) підкреслює безперервність ранжування від максимуму до мінімуму.',
+        system: 'Analogous Warm Sequence',
+        colors: ['#dc2626', '#ea580c', '#f97316', '#fb923c', '#f59e0b', '#fbbf24', '#facc15', '#fde047']
+      }
+    };
+
+    let currentSection = 's1';
+    let currentWheel = 'primary';
+
+    function selectSection(secId, btn) {
+      currentSection = secId;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderSection(secId);
+    }
+
+    function selectWheel(wId, btn) {
+      currentWheel = wId;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderSection('s2');
+    }
+
+    function setAlbersGrounds(c1, c2) {
+      const g1 = document.getElementById('gLeft');
+      const g2 = document.getElementById('gRight');
+      g1.style.background = c1;
+      g2.style.background = c2;
+      g1.querySelector('.ground-tag').textContent = 'Фон ' + c1.toUpperCase();
+      g2.querySelector('.ground-tag').textContent = 'Фон ' + c2.toUpperCase();
+      g2.querySelector('.ground-tag').style.color = (c2 === '#f1f5f9') ? '#334155' : '#f8fafc';
+    }
+
+    function setSwatches(colors, sysLabel) {
+      document.getElementById('palSystem').textContent = sysLabel;
+      document.getElementById('palCount').textContent = colors.length + ' кольорів';
+      const grid = document.getElementById('swatchGrid');
+      grid.innerHTML = '';
+      colors.forEach(hex => {
+        const item = document.createElement('div');
+        item.className = 'swatch-item';
+        item.innerHTML = `
+          <div class="swatch-fill" style="background:${hex};"></div>
+          <div class="swatch-code">${hex.toUpperCase()}</div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function renderSection(secId) {
+      const wheelPills = document.getElementById('wheelPills');
+      const albersBox = document.getElementById('albersSection');
+      const chartsGrid = document.getElementById('chartsGrid');
+
+      wheelPills.style.display = (secId === 's2') ? 'flex' : 'none';
+      albersBox.style.display = (secId === 's4') ? 'block' : 'none';
+      chartsGrid.innerHTML = '';
+
+      if (secId === 's1') {
+        const customColors = ['#ff5a36', '#ff8552', '#ffb703', '#38bdf8', '#60a5fa', '#2dd4bf', '#34d399', '#94a3b8'];
+        document.getElementById('secTitle').textContent = '1. Власна кольорова стилізація (Perceptual HCL + Accent Coding)';
+        document.getElementById('secDesc').textContent =
+          'Стилізація побудована за принципами сучасної фінансової інфографіки: перцептивно збалансовані кольори (HCL / ColorBrewer) кодують інтенсивність інфляційного тиску, а нейтральний темний фон усуває візуальний шум.';
+        setSwatches(customColors, 'Custom HCL Editorial');
+
+        chartsGrid.innerHTML = `
+          <div class="card col-7">
+            <div class="card-kicker">Combo Chart • Порівняння періодів</div>
+            <h3 class="card-h">Поточна інфляція vs попередній період (%)</h3>
+            <p class="card-p">Стовпчики показують актуальний темп зростання цін, а лінія тренду — попереднє значення для оцінки прискорення.</p>
+            <div id="s1_combo" class="chart-md"></div>
+          </div>
+          <div class="card col-5">
+            <div class="card-kicker">Bubble Chart • Тривимірний зріз</div>
+            <h3 class="card-h">Вага у кошику × Темп × Внесок</h3>
+            <p class="card-p">Розмір бульбашки пропорційний реальному внеску категорії в загальний індекс (в.п.).</p>
+            <div id="s1_bubble" class="chart-md"></div>
+          </div>
+        `;
+        drawS1(customColors);
+      }
+
+      if (secId === 's2') {
+        const cfg = wheelConfigs[currentWheel];
+        document.getElementById('secTitle').textContent = cfg.title;
+        document.getElementById('secDesc').textContent = cfg.desc;
+        setSwatches(cfg.colors, cfg.system);
+
+        chartsGrid.innerHTML = `
+          <div class="card col-6">
+            <div class="card-kicker">Ранжування категорій</div>
+            <h3 class="card-h">Річна інфляція за групами товарів (%)</h3>
+            <p class="card-p">Колірне кодування демонструє роботу обраної гармонії колірного кола на впорядкованих даних.</p>
+            <div id="s2_bar" class="chart-md"></div>
+          </div>
+          <div class="card col-6">
+            <div class="card-kicker">Структура витрат</div>
+            <h3 class="card-h">Частка категорій у споживчому кошику (%)</h3>
+            <p class="card-p">Зіставлення площ сегментів у межах однієї колірної схеми.</p>
+            <div id="s2_donut" class="chart-md"></div>
+          </div>
+        `;
+        drawS2(cfg.colors);
+      }
+
+      if (secId === 's3') {
+        const ittenPalette = ['#ffffff', '#0f172a', '#ff5a36', '#0ea5e9', '#ff6b35', '#38bdf8', '#ff4d2e', '#475569'];
+        document.getElementById('secTitle').textContent = '3. Чотири з семи кольорових контрастів за Йоганнесом Іттеном';
+        document.getElementById('secDesc').textContent =
+          'Кожна з чотирьох діаграм ілюструє окремий тип контрасту: (1) світлого і темного, (2) теплого і холодного, (3) комплементарних кольорів, (4) насиченості (чистий колір проти ахроматично приглушеного).';
+        setSwatches(ittenPalette, '4 Itten Contrasts');
+
+        chartsGrid.innerHTML = `
+          <div class="card col-6">
+            <div class="card-kicker">Контраст №1 (Іттен)</div>
+            <h3 class="card-h">Контраст світлого і темного</h3>
+            <p class="card-p">Градація світлоти від яскраво-світлого лідера (+18.7%) до глибокого темного мінімуму (+3.2%).</p>
+            <div id="c_light_dark" class="chart-sm"></div>
+          </div>
+          <div class="card col-6">
+            <div class="card-kicker">Контраст №2 (Іттен)</div>
+            <h3 class="card-h">Контраст теплого і холодного</h3>
+            <p class="card-p">Теплі червоно-помаранчеві тони позначають інфляцію вище 10%, холодні сині — нижче 10%.</p>
+            <div id="c_warm_cool" class="chart-sm"></div>
+          </div>
+          <div class="card col-6">
+            <div class="card-kicker">Контраст №3 (Іттен)</div>
+            <h3 class="card-h">Контраст доповнюючих (комплементарних) кольорів</h3>
+            <p class="card-p">Протиставлення комплементарної пари (помаранчево-кораловий vs ціан-синій) у порівнянні темпу й ваги.</p>
+            <div id="c_comp" class="chart-sm"></div>
+          </div>
+          <div class="card col-6">
+            <div class="card-kicker">Контраст №4 (Іттен)</div>
+            <h3 class="card-h">Контраст насиченості (якості кольору)</h3>
+            <p class="card-p">Насичений чистий акцент виділяє лише 2 критичні категорії (Житло та Продукти), решта — приглушені сіро-сині.</p>
+            <div id="c_sat" class="chart-sm"></div>
+          </div>
+        `;
+        drawS3();
+      }
+
+      if (secId === 's4') {
+        const albersColors = ['#0ea5e9', '#f97316', '#9b7b84', '#8b7aa8', '#38bdf8', '#fb7185'];
+        document.getElementById('secTitle').textContent = '4. Принципи взаємодії кольорів за Йозефом Альберсом';
+        document.getElementById('secDesc').textContent =
+          'Колір у графіках ніколи не сприймається ізольовано: сусідні серії змінюють видиму яскравість і температуру одна одної (симультанний контраст), а накладання прозорих областей формує третій, проміжний тон.';
+        setSwatches(albersColors, 'Albers Interaction');
+
+        chartsGrid.innerHTML = `
+          <div class="card col-12">
+            <div class="card-kicker">Area Chart • Оптичне накладання серій</div>
+            <h3 class="card-h">Взаємодія кольорів при перекритті площин: Темп інфляції vs Вага у витратах</h3>
+            <p class="card-p">Напівпрозорі заливки (#0EA5E9 та #F97316) при накладанні утворюють третій візуальний шар, демонструючи закон оптичного змішування Альберса.</p>
+            <div id="s4_area" class="chart-lg"></div>
+          </div>
+        `;
+        drawS4();
+      }
+    }
+
+    function commonAxisOpts() {
+      return {
+        backgroundColor: 'transparent',
+        animation: { startup: true, duration: 500, easing: 'out' },
+        hAxis: {
+          textStyle: { color: '#94a3b8', fontName: 'JetBrains Mono', fontSize: 11 },
+          gridlines: { color: 'rgba(255,255,255,0.06)' },
+          baselineColor: 'rgba(255,255,255,0.14)'
+        },
+        vAxis: {
+          textStyle: { color: '#cbd5e1', fontName: 'Inter', fontSize: 11.5 },
+          gridlines: { color: 'rgba(255,255,255,0.06)' },
+          baselineColor: 'rgba(255,255,255,0.14)'
+        }
+      };
+    }
+
+    function drawS1(colors) {
+      const dt = new google.visualization.DataTable();
+      dt.addColumn('string', 'Категорія');
+      dt.addColumn('number', 'Поточна інфляція (%)');
+      dt.addColumn({ type: 'string', role: 'style' });
+      dt.addColumn('number', 'Попередній період (%)');
+
+      dataset.forEach((d, i) => {
+        dt.addRow([d.name.split(',')[0], d.rate, `color: ${colors[i]}`, d.prev]);
+      });
+
+      const combo = new google.visualization.ComboChart(document.getElementById('s1_combo'));
+      combo.draw(dt, {
+        ...commonAxisOpts(),
+        seriesType: 'bars',
+        series: {
+          1: { type: 'line', color: '#f8fafc', lineWidth: 2.5, pointSize: 5 }
+        },
+        legend: { position: 'top', textStyle: { color: '#cbd5e1', fontSize: 11 } },
+        chartArea: { left: 46, top: 38, width: '88%', height: '72%' },
+        hAxis: { ...commonAxisOpts().hAxis, slantedText: true, slantedTextAngle: 20 }
+      });
+
+      const bDt = new google.visualization.DataTable();
+      bDt.addColumn('string', 'Категорія');
+      bDt.addColumn('number', 'Вага (%)');
+      bDt.addColumn('number', 'Інфляція (%)');
+      bDt.addColumn('string', 'Тип тиску');
+      bDt.addColumn('number', 'Внесок (в.п.)');
+
+      dataset.forEach(d => {
+        const grp = d.rate >= 12 ? 'Високий тиск' : (d.rate >= 9 ? 'Помірний тиск' : 'Стриманий');
+        bDt.addRow([d.name.split(',')[0], d.share, d.rate, grp, d.impact]);
+      });
+
+      const bubble = new google.visualization.BubbleChart(document.getElementById('s1_bubble'));
+      bubble.draw(bDt, {
+        ...commonAxisOpts(),
+        colors: ['#ff5a36', '#38bdf8', '#34d399'],
+        chartArea: { left: 48, top: 24, width: '74%', height: '76%' },
+        legend: { position: 'right', textStyle: { color: '#cbd5e1', fontSize: 11 } },
+        bubble: { textStyle: { color: '#ffffff', fontSize: 10, auraColor: '#0e1422' } }
+      });
+    }
+
+    function drawS2(colors) {
+      const barDt = new google.visualization.DataTable();
+      barDt.addColumn('string', 'Категорія');
+      barDt.addColumn('number', 'Інфляція (%)');
+      barDt.addColumn({ type: 'string', role: 'style' });
+
+      const pieDt = new google.visualization.DataTable();
+      pieDt.addColumn('string', 'Категорія');
+      pieDt.addColumn('number', 'Частка (%)');
+
+      dataset.forEach((d, i) => {
+        const c = colors[i % colors.length];
+        barDt.addRow([d.name, d.rate, `color: ${c}`]);
+        pieDt.addRow([d.name, d.share]);
+      });
+
+      new google.visualization.BarChart(document.getElementById('s2_bar')).draw(barDt, {
+        ...commonAxisOpts(),
+        legend: { position: 'none' },
+        chartArea: { left: 175, top: 18, width: '72%', height: '82%' }
+      });
+
+      new google.visualization.PieChart(document.getElementById('s2_donut')).draw(pieDt, {
+        backgroundColor: 'transparent',
+        pieHole: 0.54,
+        colors: colors,
+        pieSliceTextStyle: { color: '#090d16', fontName: 'JetBrains Mono', fontSize: 10.5, bold: true },
+        legend: { position: 'right', textStyle: { color: '#cbd5e1', fontSize: 11 } },
+        chartArea: { left: 12, top: 18, width: '92%', height: '82%' }
+      });
+    }
+
+    function drawS3() {
+      // 1. Світлого і темного
+      const lightDarkColors = ['#f8fafc', '#e2e8f0', '#cbd5e1', '#94a3b8', '#64748b', '#475569', '#334155', '#1e293b'];
+      drawSimpleBar('c_light_dark', dataset.map((d, i) => [d.name.split(',')[0], d.rate, `color: ${lightDarkColors[i]}`]));
+
+      // 2. Теплого і холодного
+      drawSimpleBar('c_warm_cool', dataset.map(d => [
+        d.name.split(',')[0],
+        d.rate,
+        `color: ${d.rate >= 10 ? '#ff5a36' : '#0ea5e9'}`
+      ]));
+
+      // 3. Комплементарних кольорів (групований стовпчик: Інфляція vs Вага)
+      const compDt = new google.visualization.DataTable();
+      compDt.addColumn('string', 'Категорія');
+      compDt.addColumn('number', 'Інфляція (%)');
+      compDt.addColumn('number', 'Вага у кошику (%)');
+      dataset.slice(0, 6).forEach(d => compDt.addRow([d.name.split(',')[0], d.rate, d.share]));
+
+      new google.visualization.ColumnChart(document.getElementById('c_comp')).draw(compDt, {
+        ...commonAxisOpts(),
+        colors: ['#ff6b35', '#0ea5e9'],
+        legend: { position: 'top', textStyle: { color: '#cbd5e1', fontSize: 11 } },
+        chartArea: { left: 42, top: 34, width: '90%', height: '70%' },
+        hAxis: { ...commonAxisOpts().hAxis, slantedText: true, slantedTextAngle: 18 }
+      });
+
+      // 4. Контраст насиченості (лише топ-2 насичені, інші десатуровані)
+      drawSimpleBar('c_sat', dataset.map((d, i) => [
+        d.name.split(',')[0],
+        d.impact,
+        `color: ${i < 2 ? '#ff3b30' : '#4b5563'}`
+      ]));
+    }
+
+    function drawSimpleBar(elId, rows) {
+      const dt = new google.visualization.DataTable();
+      dt.addColumn('string', 'Категорія');
+      dt.addColumn('number', 'Значення');
+      dt.addColumn({ type: 'string', role: 'style' });
+      rows.forEach(r => dt.addRow(r));
+
+      new google.visualization.BarChart(document.getElementById(elId)).draw(dt, {
+        ...commonAxisOpts(),
+        legend: { position: 'none' },
+        chartArea: { left: 138, top: 14, width: '74%', height: '82%' }
+      });
+    }
+
+    function drawS4() {
+      const dt = new google.visualization.DataTable();
+      dt.addColumn('string', 'Категорія');
+      dt.addColumn('number', 'Частка у кошику (%)');
+      dt.addColumn('number', 'Річна інфляція (%)');
+      dataset.forEach(d => dt.addRow([d.name.split(',')[0], d.share, d.rate]));
+
+      new google.visualization.AreaChart(document.getElementById('s4_area')).draw(dt, {
+        ...commonAxisOpts(),
+        colors: ['#0ea5e9', '#f97316'],
+        areaOpacity: 0.42,
+        lineWidth: 3,
+        pointSize: 6,
+        legend: { position: 'top', textStyle: { color: '#f8fafc', fontSize: 12 } },
+        chartArea: { left: 52, top: 44, width: '90%', height: '74%' }
+      });
+    }
+
+    window.addEventListener('resize', () => renderSection(currentSection));
+  </script>
+</body>
+</html>
